@@ -1,0 +1,67 @@
+{
+  "name": "kumolys-sublime",
+  "productName": "Kumolys SubLime",
+  "version": "1.1.5",
+  "private": true,
+  "description": "Free and open-source subtitle editor (ASS, SRT, WebVTT, TTML).",
+  "license": "AGPL-3.0-only",
+  "author": "Kumolys",
+  "homepage": "https://github.com/kumolys/SubLime",
+  "desktopName": "kumolys-sublime.desktop",
+  "type": "module",
+  "main": "out/main/index.js",
+  "workspaces": [
+    "kumolys/packages/*"
+  ],
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "sync": "node scripts/sync-kumolys.mjs",
+    "dist": "electron-vite build && electron-builder",
+    "build:mobile": "vite build -c vite.mobile.config.ts",
+    "dev:mobile": "vite -c vite.mobile.config.ts",
+    "android": "npm run build:mobile && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@vidstack/react": "^1.15.7",
+    "dockview-react": "^8.11.1",
+    "hls.js": "^1.7.5",
+    "jassub": "^2.5.38",
+    "mediabunny": "^1.66.5",
+    "onnxruntime-node": "^1.31.1",
+    "opencc-js": "^1.4.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "socket.io-client": "^4.8.4",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  }
+}

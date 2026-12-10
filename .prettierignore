@@ -1,0 +1,7 @@
+kumolys/
+out/
+release/
+node_modules/
+package-lock.json
+android/app/src/main/assets/public/
+android/

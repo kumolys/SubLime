@@ -1,0 +1,149 @@
+# Installateurs de Kumolys SubLime (cahier des charges, « Installateurs et mises à jour »).
+# Construits par .github/workflows/release.yml ; localement : npm run dist -- --linux AppImage
+appId: org.kumolys.sublime
+productName: Kumolys SubLime
+copyright: Copyright © 2026 Kumolys
+artifactName: Kumolys-SubLime-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+  # OCR des sous-titres : ONNX Runtime seulement pour ce système et ce processeur (release.yml
+  # construit chaque architecture sur sa machine), sans les modules CUDA/TensorRT (300 Mo,
+  # inutilisés : l'OCR tourne sur le processeur sous Linux).
+  - '!node_modules/onnxruntime-node/bin/napi-v6/**'
+  - node_modules/onnxruntime-node/bin/napi-v6/${platform}/${arch}/**
+  - '!node_modules/onnxruntime-node/bin/napi-v6/**/libonnxruntime_providers_{cuda,tensorrt}.so'
+asar: true
+# Bibliothèques natives d'ONNX Runtime : chargées hors de l'archive asar.
+asarUnpack:
+  - node_modules/onnxruntime-node/**
+# FFmpeg et whisper.cpp de ce système (scripts/fetch-binaries.mjs, build-*.sh), lus par
+# src/main/tools/setup.ts dans process.resourcesPath/bin.
+extraResources:
+  - from: vendor/bin/${platform}-${arch}
+    to: bin
+  # Correcteur (LanguageTool + Java minimal de cette machine, scripts/build-grammar.sh), lu par
+  # src/main/grammar.ts dans process.resourcesPath/grammar.
+  - from: vendor/grammar
+    to: grammar
+# Les mises à jour passent par l'updater de l'app (latest.json signé Ed25519), pas electron-updater.
+publish: null
+# Icônes de document (piste A, Yukimi 2026-12-08) : build/<icon>.icns et .ico, faites par
+# scripts/file-icons.mjs depuis build/file-icons/*.svg ; sous Linux, icônes des types MIME
+# posées dans /usr/share/icons par les paquets .deb et .rpm (fpm ci-dessous), sous le nom
+# standard des types (text-x-ssa…). Pas de mimeType ici : electron-builder écrirait un
+# paquet MIME qui remplace ces icônes par x-office-document.
+fileAssociations:
+  - ext: [ass, ssa]
+    name: Sous-titres ASS
+    role: Editor
+    icon: ass
+  - ext: srt
+    name: Sous-titres SRT
+    role: Editor
+    icon: srt
+  - ext: vtt
+    name: Sous-titres WebVTT
+    role: Editor
+    icon: vtt
+  - ext: [ttml, ttml2]
+    name: Sous-titres TTML
+    role: Editor
+    icon: ttml
+
+mac:
+  # Pas d'architecture ici : chaque machine construit la sienne (--arm64 / --x64 dans
+  # release.yml). Une liste ici ferait construire les deux partout, et les fichiers de même
+  # nom venus de deux machines s'écrasaient en se fusionnant (dmg arm64 de la 1.1.0 abîmé).
+  target:
+    - target: dmg
+    - target: zip # sert aux mises à jour
+  category: public.app-category.video
+  icon: build/icon.png
+  # Signature ad hoc : pas de compte développeur Apple payant (décision de Yukimi).
+  # Premier lancement : Réglages Système › Confidentialité et sécurité › « Ouvrir quand même ».
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+  extendInfo:
+    NSHumanReadableCopyright: Copyright © 2026 Kumolys, AGPL-3.0
+dmg:
+  title: Kumolys SubLime ${version}
+  background: build/dmg-background.png
+  window:
+    width: 660
+    height: 420
+  contents:
+    - { x: 170, y: 170, type: file }
+    - { x: 490, y: 170, type: link, path: /Applications }
+
+win:
+  target:
+    - target: nsis
+  icon: build/icon.png
+  # Bibliothèques d'exécution de Visual C++ (msvcp140, vcruntime140…) demandées par ONNX
+  # Runtime (OCR) : absentes d'un Windows neuf, copiées à côté de l'app par release.yml
+  # (scripts/copy-vcrt.sh, déploiement local autorisé par la licence de Visual Studio).
+  extraFiles:
+    - from: vendor/vcrt/${arch}
+      to: .
+      filter: ['*.dll']
+  # Signé ensuite par SignPath (offre libre), dans GitHub Actions.
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  # Pour tous les utilisateurs (Yukimi, 1.1.1) : l'installateur demande les droits
+  # d'administrateur dès son ouverture et s'installe dans
+  # C:\Program Files\Kumolys\Kumolys SubLime (menuCategory ajoute le dossier « Kumolys »,
+  # aussi dans le menu Démarrer). Les mises à jour le relancent en administrateur.
+  perMachine: true
+  menuCategory: Kumolys
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  include: build/installer.nsh
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Kumolys SubLime
+  installerLanguages:
+    [
+      fr_FR,
+      en_US,
+      de_DE,
+      es_ES,
+      it_IT,
+      pt_PT,
+      nl_NL,
+      pl_PL,
+      ru_RU,
+      hu_HU,
+      cs_CZ,
+      ja_JP,
+      ko_KR,
+      zh_CN,
+      zh_TW,
+    ]
+  multiLanguageInstaller: true
+  license: LICENSE
+
+linux:
+  target:
+    - target: AppImage
+    - target: deb
+    - target: rpm
+  icon: build/icon.png
+  category: AudioVideo
+  synopsis: Free subtitle editor
+  maintainer: Kumolys <noreply@kumolys.invalid>
+  executableName: kumolys-sublime
+  mimeTypes: [text/x-ssa, application/x-subrip, text/vtt, application/ttml+xml]
+deb:
+  packageName: kumolys-sublime
+  fpm: ['build/mime-icons/hicolor/=/usr/share/icons/hicolor/']
+rpm:
+  packageName: kumolys-sublime
+  fpm: ['build/mime-icons/hicolor/=/usr/share/icons/hicolor/']

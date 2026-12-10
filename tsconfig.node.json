@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "customConditions": ["kumolys-source"]
+  },
+  "include": [
+    "src/main",
+    "src/preload",
+    "src/shared",
+    "electron.vite.config.ts",
+    "vitest.config.ts",
+    "test",
+    "vite.mobile.config.ts",
+    "capacitor.config.ts"
+  ],
+  "exclude": ["test/i18n.test.ts", "test/languages.test.ts"]
+}

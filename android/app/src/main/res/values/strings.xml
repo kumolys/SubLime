@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kumolys SubLime</string>
+    <string name="title_activity_main">Kumolys SubLime</string>
+    <string name="package_name">app.kumolys.sublime</string>
+    <string name="custom_url_scheme">app.kumolys.sublime</string>
+</resources>
