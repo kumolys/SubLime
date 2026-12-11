@@ -38,7 +38,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: macos-15, arch: arm64 }
+          # macos-15 arm64 n'obtient plus de machine (« not acquired by Runner of type hosted »,
+          # décembre 2026) : macos-latest (macOS 26, Apple M2) en obtient une. FFmpeg et
+          # whisper.cpp restent compilés pour macOS 12 et plus (MACOSX_DEPLOYMENT_TARGET).
+          - { runner: macos-latest, arch: arm64 }
           # macos-13 a été retiré par GitHub (décembre 2025) : dernier runner Intel.
           - { runner: macos-15-intel, arch: x64 }
     runs-on: ${{ matrix.runner }}
