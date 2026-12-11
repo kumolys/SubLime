@@ -1,0 +1,15 @@
+# Sonde temporaire : quelles étiquettes macOS arm64 obtiennent une machine ? (à supprimer)
+name: Sonde macOS arm64
+on:
+  push:
+    branches: [claude/sonde-macos-arm64]
+jobs:
+  sonde:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-14, macos-15, macos-latest, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - run: uname -m && sw_vers && sysctl -n machdep.cpu.brand_string
