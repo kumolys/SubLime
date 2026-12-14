@@ -1,7 +1,7 @@
 {
   "name": "kumolys-sublime",
   "productName": "Kumolys SubLime",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "private": true,
   "description": "Free and open-source subtitle editor (ASS, SRT, WebVTT, TTML).",
   "license": "AGPL-3.0-only",

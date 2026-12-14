@@ -84,6 +84,7 @@ export function createMobileBridge(tr: (text: string) => string): DesktopBridge 
     ...androidUpdates,
     ...androidGrammar,
     ...androidScripts,
+    noPreferencesWindow: true,
     // Pas d'accès aux fichiers voisins d'un document choisi sur Android : la section projet
     // d'un .ass y garde sa vidéo telle quelle (seule la ligne active est reprise).
     projectOpenBeside: (_token, relative) =>
@@ -116,6 +117,9 @@ export function createMobileBridge(tr: (text: string) => string): DesktopBridge 
     },
     newWindow() {
       // Une seule fenêtre sur Android : l'accueil crée le fichier lui-même.
+    },
+    openDocument() {
+      // Pas de pistes de vidéos sur Android (ni FFmpeg ni fenêtres multiples).
     },
     backup(name, text) {
       if (text === null) localStorage.removeItem(BACKUP_KEY);
